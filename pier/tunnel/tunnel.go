@@ -205,6 +205,9 @@ func executable(path string) bool {
 // returns once the process has been started; whether the relay accepted each
 // forward is reported by Status and the log as it becomes known.
 func Publish(ctx context.Context, spec Spec, logf func(string, ...any)) (*Tunnel, error) {
+	if logf == nil {
+		logf = func(string, ...any) {}
+	}
 	args, err := Args(spec)
 	if err != nil {
 		return nil, err
@@ -347,6 +350,9 @@ func portReachable(ctx context.Context, dialer *net.Dialer, addr string) bool {
 type logWriter struct{ logf func(string, ...any) }
 
 func (w logWriter) Write(p []byte) (int, error) {
+	if w.logf == nil {
+		return len(p), nil
+	}
 	for _, line := range strings.Split(strings.TrimRight(string(p), "\n"), "\n") {
 		if strings.TrimSpace(line) != "" {
 			w.logf("%s: %s", EngineName, line)

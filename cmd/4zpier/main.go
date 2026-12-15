@@ -330,13 +330,12 @@ func logs(ctx context.Context, args []string, logf func(string, ...any)) error {
 		return err
 	}
 	out, err := (&deploy.Deployer{Keys: keys, Logf: logf}).Logs(ctx, host, svc, *lines)
-	if out != "" {
-		fmt.Print(out)
-		if !strings.HasSuffix(out, "\n") {
-			fmt.Println()
-		}
+	if err != nil {
+		return err
 	}
-	return err
+	// Every command prints one JSON document on stdout; the log text rides in
+	// it as a string, newlines and all.
+	return emit(map[string]any{"name": svc.Name, "dir": svc.Dir, "logs": out})
 }
 
 // relay runs a socks5 relay with BIND enabled in this process. A relay

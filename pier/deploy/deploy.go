@@ -195,32 +195,33 @@ func (s Service) Validate() error {
 		}
 		seen[f.Remote] = true
 	}
-	if len(s.Argv) == 0 || strings.TrimSpace(s.Argv[0]) == "" {
-		return errors.New("argv 不能为空")
-	}
 	for i, a := range s.Argv {
 		if strings.ContainsRune(a, 0) {
 			return fmt.Errorf("argv[%d] 含有 NUL", i)
 		}
 	}
-	a0 := path.Clean(s.Argv[0])
-	if strings.HasPrefix(a0, "-") {
-		return fmt.Errorf("argv[0] %q 无效：不能以连字符开头", s.Argv[0])
-	} else if !path.IsAbs(a0) {
-		// A relative program is one of the files: it must be declared, and
-		// it must arrive with its execute bit, or the service cannot start.
-		// It is compared cleaned, so "./run" names the file "run".
-		found := false
-		for _, f := range s.Files {
-			if f.Remote == a0 {
-				found = true
-				if f.Mode&0o111 == 0 {
-					return fmt.Errorf("argv[0] %q 没有执行位：它的 Mode 需要 0o755 一类的值", s.Argv[0])
+	// Operations on an installed service (status, start, stop, logs, remove)
+	// do not need the argument vector; Deploy requires it.
+	if len(s.Argv) > 0 {
+		a0 := path.Clean(s.Argv[0])
+		if strings.HasPrefix(a0, "-") {
+			return fmt.Errorf("argv[0] %q 无效：不能以连字符开头", s.Argv[0])
+		} else if !path.IsAbs(a0) {
+			// A relative program is one of the files: it must be declared, and
+			// it must arrive with its execute bit, or the service cannot start.
+			// It is compared cleaned, so "./run" names the file "run".
+			found := false
+			for _, f := range s.Files {
+				if f.Remote == a0 {
+					found = true
+					if f.Mode&0o111 == 0 {
+						return fmt.Errorf("argv[0] %q 没有执行位：它的 Mode 需要 0o755 一类的值", s.Argv[0])
+					}
 				}
 			}
-		}
-		if !found {
-			return fmt.Errorf("argv[0] %q 是相对路径，但 Files 里没有它", s.Argv[0])
+			if !found {
+				return fmt.Errorf("argv[0] %q 是相对路径，但 Files 里没有它", s.Argv[0])
+			}
 		}
 	}
 	keys := make([]string, 0, len(s.Env))
@@ -395,6 +396,9 @@ func (d *Deployer) inspect(ctx context.Context, c *clientConn) (hostFacts, error
 func (d *Deployer) Deploy(ctx context.Context, h Host, svc Service) (Status, error) {
 	if err := svc.Validate(); err != nil {
 		return Status{Name: svc.Name, Dir: svc.Dir}, err
+	}
+	if len(svc.Argv) == 0 || strings.TrimSpace(svc.Argv[0]) == "" {
+		return Status{Name: svc.Name, Dir: svc.Dir}, errors.New("argv 不能为空")
 	}
 	st := Status{Name: svc.Name, Dir: svc.Dir}
 	c, err := d.dial(ctx, h)

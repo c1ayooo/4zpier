@@ -151,6 +151,9 @@ func (t *deployTool) Execute(ctx context.Context, arguments string) (*aop.ToolRe
 	if err != nil {
 		return nil, err
 	}
+	if action == "deploy" && (len(svc.Argv) == 0 || strings.TrimSpace(svc.Argv[0]) == "") {
+		return nil, errors.New("argv is required to deploy a service")
+	}
 	switch action {
 	case "deploy":
 		st, err := dep.Deploy(ctx, host, svc)

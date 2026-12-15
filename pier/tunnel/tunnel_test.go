@@ -300,3 +300,18 @@ func get(t *testing.T, url string) string {
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<10))
 	return string(b)
 }
+
+// 复现：调用方不给日志函数时 Publish 不得在探测 goroutine 里空指针崩溃；日志
+// 只是可选的观察，不是运行发布的前提。
+func TestPublishAcceptsANilLogger(t *testing.T) {
+	var buf strings.Builder
+	w := logWriter{nil}
+	if n, err := w.Write([]byte("engine line\n")); err != nil || n != len("engine line\n") {
+		t.Fatalf("nil logWriter = %d %v", n, err)
+	}
+	spec := Spec{Relay: Relay{}, Forwards: []Forward{{PublishPort: 1, Local: "127.0.0.1:1"}}}
+	if _, err := Publish(context.Background(), spec, nil); err == nil {
+		t.Fatal("publish without a relay should fail before starting")
+	}
+	_ = buf
+}

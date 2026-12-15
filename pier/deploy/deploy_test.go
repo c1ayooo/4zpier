@@ -1,6 +1,7 @@
 package deploy
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -401,4 +402,18 @@ func count(items []string, s string) int {
 		}
 	}
 	return n
+}
+
+// 复现：状态查询、启停、日志、卸载都不需要程序的参数（命令行只给 --name/--dir），
+// 只有部署才必须有 argv；缺参数部署在拨号前就拒绝。
+func TestOperationsWithoutArgvAndADeployThatNeedsOne(t *testing.T) {
+	svc := Service{Name: "demo", Dir: "/opt/demo"}
+	if err := svc.Validate(); err != nil {
+		t.Fatalf("a service operated without argv should validate: %v", err)
+	}
+	d := &Deployer{}
+	_, err := d.Deploy(context.Background(), Host{Addr: "127.0.0.1:1", User: "u", Password: "p"}, svc)
+	if err == nil || !strings.Contains(err.Error(), "argv") {
+		t.Fatalf("deploy without argv = %v, want an argv refusal before dialing", err)
+	}
 }
