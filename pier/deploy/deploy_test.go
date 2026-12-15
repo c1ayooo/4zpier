@@ -79,7 +79,7 @@ func TestServiceValidation(t *testing.T) {
 	dir := "/opt/x"
 	bin := writeFile(t, t.TempDir(), "prog", []byte("#!/bin/sh\n"))
 	base := Service{Name: "ok", Dir: dir, Files: []File{{Remote: "prog", Local: bin, Mode: 0o755}}, Argv: []string{"./prog"}}
-	if err := base.validate(); err != nil {
+	if err := base.Validate(); err != nil {
 		t.Fatalf("合法的服务被拒绝：%v", err)
 	}
 	for name, mutate := range map[string]func(*Service){
@@ -107,7 +107,7 @@ func TestServiceValidation(t *testing.T) {
 		svc := base
 		svc.Files = append([]File(nil), base.Files...)
 		mutate(&svc)
-		if err := svc.validate(); err == nil {
+		if err := svc.Validate(); err == nil {
 			t.Fatalf("%s 应被拒绝", name)
 		}
 	}

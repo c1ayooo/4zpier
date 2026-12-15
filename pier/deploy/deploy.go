@@ -170,10 +170,10 @@ var (
 	osLinux = "linux"
 )
 
-// validate is the one place a Service is checked. It reports what is wrong
+// Validate is the one place a Service is checked. It reports what is wrong
 // and rewrites nothing: a caller that passes an odd value is told, not
 // corrected.
-func (s Service) validate() error {
+func (s Service) Validate() error {
 	if !nameRE.MatchString(s.Name) {
 		return fmt.Errorf("服务名 %q 无效：只能是小写字母、数字和连字符，以字母开头，最长 40", s.Name)
 	}
@@ -393,7 +393,7 @@ func (d *Deployer) inspect(ctx context.Context, c *clientConn) (hostFacts, error
 
 // Deploy makes the host run the service as described.
 func (d *Deployer) Deploy(ctx context.Context, h Host, svc Service) (Status, error) {
-	if err := svc.validate(); err != nil {
+	if err := svc.Validate(); err != nil {
 		return Status{Name: svc.Name, Dir: svc.Dir}, err
 	}
 	st := Status{Name: svc.Name, Dir: svc.Dir}
@@ -526,7 +526,7 @@ func openUpload(local string) (io.ReadCloser, error) {
 
 // Status reports what the host has for the service, without changing it.
 func (d *Deployer) Status(ctx context.Context, h Host, svc Service) (Status, error) {
-	if err := svc.validate(); err != nil {
+	if err := svc.Validate(); err != nil {
 		return Status{Name: svc.Name, Dir: svc.Dir}, err
 	}
 	c, err := d.dial(ctx, h)
@@ -573,7 +573,7 @@ func (d *Deployer) Restart(ctx context.Context, h Host, svc Service) (Status, er
 }
 
 func (d *Deployer) act(ctx context.Context, h Host, svc Service, do func(context.Context, managed, *Status) error) (Status, error) {
-	if err := svc.validate(); err != nil {
+	if err := svc.Validate(); err != nil {
 		return Status{Name: svc.Name, Dir: svc.Dir}, err
 	}
 	c, err := d.dial(ctx, h)
@@ -608,7 +608,7 @@ func (d *Deployer) act(ctx context.Context, h Host, svc Service, do func(context
 // the pid file, and the launcher. The Service's own files stay unless purge
 // is set, which deletes the whole directory.
 func (d *Deployer) Remove(ctx context.Context, h Host, svc Service, purge bool) error {
-	if err := svc.validate(); err != nil {
+	if err := svc.Validate(); err != nil {
 		return err
 	}
 	c, err := d.dial(ctx, h)
@@ -638,7 +638,7 @@ func (d *Deployer) Remove(ctx context.Context, h Host, svc Service, purge bool) 
 
 // Logs returns the last lines the service wrote, under its manager.
 func (d *Deployer) Logs(ctx context.Context, h Host, svc Service, lines int) (string, error) {
-	if err := svc.validate(); err != nil {
+	if err := svc.Validate(); err != nil {
 		return "", err
 	}
 	if lines <= 0 || lines > 1000 {
