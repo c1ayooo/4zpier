@@ -99,6 +99,23 @@ status := tun.Status()       // 每个发布端口是否可达
 - `Spec.Commands()` 给出同样的内容作为 gost 的 `-L`、`-F` 值，命令行的原地发布用它，
   保证两条路走同一套参数。
 
+## agent 工具：`tools` 与 `extension`
+
+`tools.New().Tools()` 返回两个 harness 工具（`core/tool` 接口，参数是 Go 结构体推导的 JSON schema），
+`extension.New(extension.Config{})` 把它们装进 `cyber-scan` 的扩展装配；`4zrcin` 的 `cmd/cyber-scan/extensions.go`
+已装配。工具调用与其它工具一样走宿主的工具审批模型。
+
+- `pier_deploy`：`action` 为 `deploy`（默认）、`status`、`stop`、`start`、`restart`、`remove`、`logs`、`probe`。
+  连接参数是 `host`、`port`、`user`、`password` 或 `key_file`（加 `passphrase`）、`retrust`、`known_hosts`；
+  服务参数同 `deploy.Service`（`name`、`dir`、`files` 的 `mode` 写八进制字符串如 `"0755"`、`env`、`argv`、
+  `restart`、`manage`、`health` 的 `tcp`/`http`/`exec`/`wait_seconds`）。服务在打开连接前就校验；失败时
+  结果里带 `{"ok":false,"error":…,"status":…}`，模型能看到是哪一步失败。主机指纹默认记在
+  `~/.4zpier/known-hosts.json`。
+- `pier_tunnel`：`action` 为 `publish`（默认）、`status`、`stop`。`publish` 给 `relay`、`auth`、`forwards`
+  （每条 `publish_port`、`local`、可选 `bind`）、可选 `bin` 与 `wait_seconds`（默认等 3 秒看探测结果），
+  返回 `id` 与每个端口的状态；`status` 看全部或指定的 `id`；`stop` 停掉并移出列表。工具持有的发布在
+  扩展关闭（`Close`）时一并停止。
+
 ## 命令行
 
 每个命令在标准输出打印一份 JSON，日志走标准错误。

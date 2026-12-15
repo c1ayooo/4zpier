@@ -27,6 +27,8 @@ pier/
               systemd 与 nohup 托管、健康检查、启停卸载与日志
   tunnel/     发布：中继与转发的描述、引擎子进程的监督、发布端口的探测
   gostcmd/    在本进程里跑 gost（中继或发布），注册全部 gost 组件
+tools/        agent 工具：pier_deploy（SSH 部署与运维）、pier_tunnel（发布端口与状态、停止）
+extension/    把这两个工具装进 harness 会话（cyber-scan 的扩展装配用它）
 cmd/4zpier/   命令行
 docs/         接口与已知限制
 ```

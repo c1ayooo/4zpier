@@ -9,6 +9,7 @@
   （systemd 或 nohup）、健康检查、启停、卸载、看日志。
 - `pier/tunnel/`：经中继把本机端口发布出去（监督引擎进程、逐个探测发布端口）。
 - `pier/gostcmd/`：在本进程里跑 gost（中继，或发布）。
+- `tools/`、`extension/`：给 agent 的同两块能力的工具（`pier_deploy`、`pier_tunnel`）与安装入口。
 - `cmd/4zpier/`：命令行。
 
 消费者：外壳 4zrcin 把 `pier/` 当库用（发布 Hub 与控制台、一键部署远程节点）。
